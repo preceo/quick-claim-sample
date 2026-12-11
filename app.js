@@ -767,7 +767,7 @@
     $('#btnAutoAccount').addEventListener('click', function () {
       state.autoAccount = !state.autoAccount;
       setPill('btnAutoAccount', state.autoAccount);
-      this.textContent = state.autoAccount ? '자동이체 계좌로 요청' : '자동이체 계좌로 요청';
+      this.textContent = state.autoAccount ? '자동이체 계좌로 요청 (누르면 해제)' : '자동이체 계좌로 요청';
       ['f_bank', 'f_account'].forEach(function (id) {
         var el = $('#' + id);
         if (el) el.disabled = state.autoAccount;
