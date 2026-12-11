@@ -570,7 +570,7 @@
     } else {
       for (var i = 0; i < ids.length; i++) {
         var tpl = TPL[ids[i]];
-        var b = await fetchBytes('templates/' + tpl.file);
+        var b = await fetchBytes(tpl.file);
         var d = await PDFDocument.load(b);
         d.registerFontkit(window.fontkit);
         var f = await d.embedFont(fontBytes, { subset: false });
