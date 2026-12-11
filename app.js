@@ -295,7 +295,7 @@
     var holder = holderRel === '본인' ? insured.name : '';   // 관계가 '본인'일 때만 예금주 이름을 넣는다
     return {
       insured: insured, contractor: contractor, beneficiary: beneficiary,
-      recipientChoice: recChoice, recipientName: recChoice === 'none' ? '' : recName,
+      recipientChoice: recChoice, recipientName: '',   // DB 1p '기타(성명)' 칸은 쓰지 않는다(선택지: 보험계약자·피보험자·표시 안 함)
       recipientPhone: recChoice === 'none' ? '' : prettyPhoneDigits(recPhone),
       guardian: { name: val('gua_name'), relation: val('gua_rel'), father: val('gua_father'), mother: val('gua_mother') },
       bank: val('bank'), account: val('account'), holderRel: holderRel, holder: holder,
