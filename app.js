@@ -104,7 +104,7 @@
           parts: { year: [89.6, 117.8, 145.4, 173.8], month: [216.4, 244.8], day: [287.9, 316.4] }
         },
         signName: { x: 446.0, y: 777.2, size: 15, maxWidth: 58, cover: { x: 436.0, y: 762.0, w: 68.0, h: 18.0 } },
-        signature: { x: 512.0, y: 754.0, w: 56.0, h: 25.0 },
+        signature: { x: 512.0, y: 754.0, w: 56.0, h: 25.0, clear: true },
         writeDate1: { page: 3, y: 588.0, size: 12, parts: { year: 62.0, month: [100.0, 112.0], day: [146.0, 158.0] } },
         signName1: { page: 3, x: 238.0, y: 588.0, size: 19, maxWidth: 62 },
         signature1: { page: 3, x: 309.0, y: 558.0, w: 58.0, h: 38.0 },
@@ -490,6 +490,12 @@
     function drawSig(f, img) {
       if (!f || !img) return;
       var page = doc.getPage((f.page == null ? 0 : f.page) + offset);
+      if (f.clear) {
+        page.drawRectangle({
+          x: f.x + 2.2, y: page.getHeight() - f.y - f.h + 2.2,
+          width: Math.max(1, f.w - 4.4), height: Math.max(1, f.h - 4.4), color: rgb(1, 1, 1)
+        });
+      }
       var scale = Math.min(f.w / img.width, f.h / img.height);
       var w = img.width * scale, h = img.height * scale;
       page.drawImage(img, {
