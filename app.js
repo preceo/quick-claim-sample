@@ -439,7 +439,8 @@
       else if (key === 'bank') v = data.autoAccount ? '' : data.bank;
       else if (key === 'account') v = data.autoAccount ? '' : data.account;
       else if (key === 'holder') v = data.autoAccount ? '' : data.holder;
-      else if (key === 'signName' || key === 'signName1' || key === 'signName5') v = signerName;
+      // DB 청구서 1p·5p의 '피보험자(성명)' 칸은 피보험자, KB의 '보험금 청구자' 칸은 청구인
+      else if (/^signName/.test(key)) v = tpl.id === 'db' ? data.insured.name : signerName;
       else if (key === 'beneficiaryName' || key === 'beneficiaryName5') v = claimantName;
       else if (key === 'contractorSignName' || key === 'contractorSignName5') v = data.contractor.name;
       if (!v) return;
