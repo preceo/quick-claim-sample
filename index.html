@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>한번에 보험금 청구서 만들기 · 손해보험 샘플</title>
+<meta name="description" content="KB손해보험·DB손해보험 보험금 청구서를 브라우저 안에서 바로 작성해 PDF로 내려받는 샘플. 입력한 정보는 서버로 전송되지 않습니다." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>" />
+<style>
+  @font-face{
+    font-family:'Nanum Brush Script';
+    src:url('assets/NanumBrushScript-Regular.ttf') format('truetype');
+    font-display:swap;
+  }
+</style>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>한번에 보험금 청구서 만들기<span class="tag">손해보험 샘플 · KB · DB</span></h1>
+</header>
+
+<main class="layout">
+  <!-- ===================== 왼쪽: 입력 ===================== -->
+  <section class="card formcard">
+    <div class="cardhead">
+      <span class="cardtitle">입력</span>
+      <span class="cardhint">비워 두면 그 칸은 공란으로 남습니다</span>
+    </div>
+
+    <!-- 고객 정보 -->
+    <div class="sec sec-flat">
+      <div class="sechead sechead-gray">
+        <span class="sectitle">📁 고객 정보</span>
+        <span class="headactions">
+          <button type="button" id="btnSaveCustomer" class="btn primary sm">아래 고객 정보 저장</button>
+          <button type="button" id="btnLoadCustomer" class="btn sm">저장한 고객 정보 불러오기</button>
+          <input type="file" id="customerFile" accept="application/json,.json" hidden />
+        </span>
+      </div>
+      <p class="hint">파일에는 주민번호가 들어 있으니 보관 장소에 주의하세요.</p>
+    </div>
+
+    <!-- 피보험자 -->
+    <div class="sec">
+      <div class="sechead"><span class="sectitle">피보험자</span></div>
+      <div class="grid2">
+        <label class="field"><span class="lab">이름</span><input id="f_ins_name" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주민번호</span><input id="f_ins_rrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off" /></label>
+        <label class="field"><span class="lab">연락처</span><input id="f_ins_phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주소</span><input id="f_ins_addr" autocomplete="off" /></label>
+      </div>
+    </div>
+
+    <!-- 계약자 -->
+    <div class="sec">
+      <div class="sechead">
+        <span class="sectitle">계약자</span>
+        <span class="headactions"><button type="button" class="pill" id="btnSameContractor">피보험자와 동일</button></span>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="lab">이름</span><input id="f_con_name" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주민번호</span><input id="f_con_rrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off" /></label>
+        <label class="field"><span class="lab">연락처</span><input id="f_con_phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주소</span><input id="f_con_addr" class="ph-soft" placeholder="현재 양식에는 들어가지 않습니다" autocomplete="off" /></label>
+      </div>
+    </div>
+
+    <!-- 수익자 -->
+    <div class="sec">
+      <div class="sechead">
+        <span class="sectitle">수익자 (청구인)</span>
+        <span class="headactions">
+          <button type="button" class="pill" id="btnSameBenefIns">피보험자와 동일</button>
+          <button type="button" class="pill" id="btnSameBenefCon">계약자와 동일</button>
+        </span>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="lab">이름</span><input id="f_ben_name" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주민번호</span><input id="f_ben_rrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off" /></label>
+        <label class="field"><span class="lab">연락처</span><input id="f_ben_phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" /></label>
+        <label class="field"><span class="lab">주소</span><input id="f_ben_addr" class="ph-soft" placeholder="생명보험사 청구서용" autocomplete="off" /></label>
+      </div>
+      <p class="hint">이 샘플의 KB·DB 청구서에서는 수익자 이름이 청구인 성명(서명란 포함)에 들어갑니다. 주소는 생명보험사 청구서의 수익자(수령인) 주소 칸에 들어가는 값입니다.</p>
+    </div>
+
+    <!-- 보상안내 받으실 분 -->
+    <div class="sec">
+      <div class="sechead">
+        <span class="sectitle">보상안내 받으실 분</span>
+        <span class="headactions">
+          <button type="button" class="pill" id="btnRecIns">피보험자와 동일</button>
+          <button type="button" class="pill" id="btnRecCon">계약자와 동일</button>
+        </span>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="lab">이름</span><input id="f_rec_name" autocomplete="off" /></label>
+        <label class="field"><span class="lab">연락처</span><input id="f_rec_phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" /></label>
+      </div>
+      <div class="row-chips">
+        <span class="lab lab-inline">선택</span>
+        <div class="chips" data-group="recipient">
+          <button type="button" class="chip" data-value="contractor">보험계약자</button>
+          <button type="button" class="chip" data-value="insured">피보험자</button>
+          <button type="button" class="chip" data-value="none">표시 안 함</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 법정상속인 -->
+    <div class="sec">
+      <div class="sechead"><span class="sectitle">미성년자 계약의 법정상속인</span></div>
+      <div class="grid2">
+        <label class="field"><span class="lab">대표 1인</span><input id="f_gua_name" autocomplete="off" /></label>
+        <label class="field"><span class="lab">관계</span><input id="f_gua_rel" placeholder="부, 모 등" autocomplete="off" /></label>
+        <label class="field"><span class="lab">부 이름</span><input id="f_gua_father" autocomplete="off" /></label>
+        <label class="field"><span class="lab">모 이름</span><input id="f_gua_mother" autocomplete="off" /></label>
+      </div>
+    </div>
+
+    <!-- 보험금 수령 계좌 -->
+    <div class="sec">
+      <div class="sechead"><span class="sectitle">보험금 수령 계좌</span></div>
+      <div class="grid2">
+        <label class="field"><span class="lab">금융기관</span><input id="f_bank" autocomplete="off" /></label>
+        <label class="field"><span class="lab">계좌번호</span><input id="f_account" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span class="lab">피보험자와 관계</span><input id="f_holder_rel" placeholder="본인, 배우자 등" autocomplete="off" /></label>
+        <label class="field field-toggle">
+          <span class="lab">자동이체</span>
+          <button type="button" class="pill wide" id="btnAutoAccount">자동이체 계좌로 요청</button>
+        </label>
+      </div>
+      <p class="hint">자동이체 계좌로 요청할 수 있는 청구서: KB손해보험 · DB손해보험. 예금주가 피보험자 본인이면 관계에 ‘본인’을 적어 주세요. 그 밖의 관계는 예금주 칸을 비워 두니 청구서에 직접 적으시면 됩니다.</p>
+    </div>
+
+    <!-- 사고사항 -->
+    <div class="sec">
+      <div class="sechead"><span class="sectitle">사고사항</span></div>
+      <div class="grid-accident">
+        <div class="row-chips">
+          <span class="lab lab-inline">사고유형</span>
+          <div class="chips" data-group="accidentType">
+            <button type="button" class="chip" data-value="disease">질병</button>
+            <button type="button" class="chip" data-value="injury">상해</button>
+            <button type="button" class="chip" data-value="none">표시 안 함</button>
+          </div>
+        </div>
+        <div class="row-chips wrap">
+          <span class="lab lab-inline">사고접수</span>
+          <div class="chips" data-group="claimKind">
+            <button type="button" class="chip" data-value="new">신규</button>
+            <button type="button" class="chip" data-value="extra">추가접수</button>
+            <button type="button" class="chip span2" data-value="none">표시 안 함</button>
+          </div>
+        </div>
+      </div>
+      <div class="line-field">
+        <span class="lab lab-inline">사고경위</span>
+        <input id="f_detail" placeholder="예: 2026.9.1 자택 주방 화재" autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- 동의·작성일 -->
+    <div class="sec">
+      <div class="sechead"><span class="sectitle">동의·작성일</span></div>
+      <div class="grid2 gap">
+        <div class="field field-toggle">
+          <span class="lab">필수동의</span>
+          <button type="button" class="pill mid" id="btnConsent">체크 표시</button>
+        </div>
+        <div class="field field-toggle align-right">
+          <span class="lab">서명란</span>
+          <div class="signwrap">
+            <button type="button" class="pill mid dark" id="btnSignMode">서명란에 이름 넣기</button>
+            <span class="signpreview" id="signPreview">안창호체 서명</span>
+          </div>
+        </div>
+        <div class="field field-toggle">
+          <span class="lab">선택동의</span>
+          <div class="chips" data-group="consentOpt">
+            <button type="button" class="chip" data-value="agree">동의</button>
+            <button type="button" class="chip" data-value="disagree">동의 안 함</button>
+            <button type="button" class="chip span2" data-value="none">표시 안 함</button>
+          </div>
+        </div>
+        <label class="field align-right"><span class="lab">작성일</span><input type="date" id="f_writedate" /></label>
+      </div>
+      <div class="clearrow"><button type="button" class="btn sm" id="btnClear">입력 모두 지우기</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== 오른쪽: 선택·생성 ===================== -->
+  <aside class="side">
+    <section class="card">
+      <div class="cardhead">
+        <span class="cardtitle">보험사 선택</span>
+        <span class="cardhint">페이지 범위</span>
+      </div>
+      <div class="insgroup">
+        <div class="inshead">
+          <span>손해보험</span>
+          <button type="button" class="linkbtn" id="btnAllDamage">손해보험 전체</button>
+        </div>
+        <div class="insgrid" id="insList">
+          <label class="ins"><input type="checkbox" id="ins-kb" data-id="kb" /><span class="insname">KB손해</span><span class="insrange" id="rng-kb"></span></label>
+          <label class="ins"><input type="checkbox" id="ins-db" data-id="db" /><span class="insname">DB손해</span><span class="insrange" id="rng-db"></span></label>
+        </div>
+      </div>
+      <div class="insfoot">
+        <span class="insfoot-btns">
+          <button type="button" class="btn sm" id="btnAll">전체</button>
+          <button type="button" class="btn sm" id="btnNone">해제</button>
+        </span>
+        <span class="inscount" id="insCount">0곳 선택</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><span class="cardtitle">청구서 생성</span></div>
+      <div class="genbody">
+        <div class="segment" role="tablist">
+          <button type="button" class="segbtn active" id="segSeparate" data-mode="separate" role="tab">보험사별 개별 파일</button>
+          <button type="button" class="segbtn" id="segCombined" data-mode="combined" role="tab">하나로 합본</button>
+        </div>
+        <button type="button" class="btn generate" id="btnGenerate" disabled>청구서 생성하기</button>
+        <div class="genstatus" id="genStatus"></div>
+        <p class="footnote">입력한 내용은 이 브라우저 안에서만 PDF로 만들어집니다. 서버로 보내지 않습니다.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="pagefoot">
+  <span>프라임에셋 · 정진규 지사장 · 손해보험 청구서 샘플</span>
+  <span>양식: KB손해보험 보험금 청구서(인보험用) 4p · DB손해보험 보험금 청구서 5p</span>
+</footer>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
