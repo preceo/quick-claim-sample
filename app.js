@@ -292,7 +292,7 @@
     var recName = val('rec_name') || (recChoice === 'contractor' ? contractor.name : (recChoice === 'insured' ? insured.name : ''));
     var recPhone = val('rec_phone') || (recChoice === 'contractor' ? contractor.phone : (recChoice === 'insured' ? insured.phone : ''));
     var holderRel = val('holder_rel');
-    var holder = (!holderRel || holderRel === '본인') ? insured.name : '';
+    var holder = holderRel === '본인' ? insured.name : '';   // 관계가 '본인'일 때만 예금주 이름을 넣는다
     return {
       insured: insured, contractor: contractor, beneficiary: beneficiary,
       recipientChoice: recChoice, recipientName: recChoice === 'none' ? '' : recName,
