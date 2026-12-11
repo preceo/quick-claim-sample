@@ -562,6 +562,15 @@
       ids.forEach(function (id) {
         fillDoc(doc, TPL[id], data, TPL[id].allOffset, font, ink, mark, imgs);
       });
+      // 고르지 않은 보험사의 페이지는 합본에서 뺀다 (예: DB만 고르면 5p)
+      var keep = [];
+      ids.forEach(function (id) {
+        var t = TPL[id];
+        for (var p = t.first; p <= t.last; p++) keep.push(p + t.allOffset);
+      });
+      for (var i = doc.getPageCount() - 1; i >= 0; i--) {
+        if (keep.indexOf(i) < 0) doc.removePage(i);
+      }
       var bytes = await doc.save();
       results.push({
         name: '보험금청구서_합본_' + safeFile(data.insured.name) + '_' + data.writeDate.replace(/-/g, '') + '.pdf',
